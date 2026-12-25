@@ -1,0 +1,23 @@
+# Main LLM config. Free: the model runs on your own machine through Ollama.
+#   1. install Ollama (https://ollama.com)
+#   2. ollama pull qwen3:8b
+#   3. bughunt eval configs/main.toml
+name = "main"
+
+[model]
+provider = "ollama"
+name = "qwen3:8b"
+max_tokens = 4096
+temperature = 0.2       # a little sampling, so repeated runs measure real variance
+
+[agent]
+prompt = "v2"
+tools = ["list_files", "read_file", "search", "run_tests", "report_bug"]
+max_steps = 25
+stop_on_report = true
+
+[eval]
+cases = "all"
+repeats = 1
+sandbox = "auto"
+max_dollars = 0

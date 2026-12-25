@@ -1,0 +1,4 @@
+run,model,prompt,tools,max_steps,repeats,bug_cases,clean_cases,recall,recall_std,caught,precision,false_findings,clean_flagged,false_alarm_rate,recall_tests_catch,recall_tests_miss,tokens_per_case,dollars_per_case,seconds_per_case,steps_per_case
+baseline/lint-only,heuristic/tests+lint,v2,no tests,25,1,30,5,0.2,0.0,6.0,0.24,19.0,3.0,0.6,0.07142857142857142,0.3125,0.0,0.0,0.042,3.0
+baseline/tests+lint,heuristic/tests+lint,v2,+tests,25,3,30,5,0.5,0.0,15.0,0.46875,17.0,3.0,0.6,0.7142857142857143,0.3125,0.0,0.0,0.9202190476190477,4.0
+baseline/tests-only,heuristic/tests-only,v2,+tests,25,1,30,5,0.3333333333333333,0.0,10.0,0.7142857142857143,4.0,0.0,0.0,0.7142857142857143,0.0,0.0,0.0,0.8413714285714285,4.0

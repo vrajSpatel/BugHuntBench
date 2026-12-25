@@ -1,0 +1,244 @@
+# Planted bugs for targets/inventory (Python).
+#
+# Each case is one find/replace applied to a clean copy of the repo. `find`
+# must appear exactly once in `file`. `lines` is the ground truth: the
+# inclusive line range of the bug in the *patched* file. For removals the
+# range covers the lines around the gap. `caught_by_tests` records whether
+# the repo's own test suite fails on the patched copy (measured with TZ=UTC,
+# checked in CI by `bughunt bench verify`).
+
+repo = "inventory"
+language = "python"
+
+[[case]]
+id = "inv-01"
+bug_type = "off-by-one"
+file = "inventory/service.py"
+lines = [69, 69]
+caught_by_tests = true
+description = "Page offset is page * size instead of (page - 1) * size, so page 1 skips the first page of results."
+find = 'items = self.store.page(offset=(page - 1) * size, limit=size, sort=sort)'
+replace = 'items = self.store.page(offset=page * size, limit=size, sort=sort)'
+
+[[case]]
+id = "inv-02"
+bug_type = "off-by-one"
+file = "inventory/reports.py"
+lines = [37, 37]
+caught_by_tests = false
+description = "weekly_totals stops at len(daily) - 1, dropping the last bucket when it holds a single day."
+find = 'for start in range(0, len(daily), 7)]'
+replace = 'for start in range(0, len(daily) - 1, 7)]'
+
+[[case]]
+id = "inv-03"
+bug_type = "wrong-comparison"
+file = "inventory/service.py"
+lines = [49, 49]
+caught_by_tests = false
+description = "The stock check uses <=, so reserving exactly the remaining stock raises InsufficientStock."
+find = 'if product.quantity < quantity:'
+replace = 'if product.quantity <= quantity:'
+
+[[case]]
+id = "inv-04"
+bug_type = "swapped-arguments"
+file = "inventory/service.py"
+lines = [52, 52]
+caught_by_tests = true
+description = "reserve() passes quantity and sku to set_quantity in the wrong order, so the new stock level is never saved."
+find = '''
+        product.quantity -= quantity
+        self.store.set_quantity(product.sku, product.quantity)'''
+replace = '''
+        product.quantity -= quantity
+        self.store.set_quantity(product.quantity, product.sku)'''
+
+[[case]]
+id = "inv-05"
+bug_type = "null-check-removed"
+file = "inventory/service.py"
+lines = [34, 35]
+caught_by_tests = true
+description = "The None check in InventoryService.get was removed, so unknown SKUs return None and crash later with a 500 instead of a 404."
+find = '''
+        product = self.store.get(normalize_sku(sku))
+        if product is None:
+            raise NotFound(sku)
+        return product'''
+replace = '''
+        product = self.store.get(normalize_sku(sku))
+        return product'''
+
+[[case]]
+id = "inv-06"
+bug_type = "null-check-removed"
+file = "inventory/models.py"
+lines = [38, 39]
+caught_by_tests = true
+description = "parse_product no longer rejects a missing body; `key not in None` raises TypeError and the API answers 500 instead of 400."
+find = '''
+    """Validate a JSON body and turn it into a Product."""
+    if data is None:
+        raise ValidationError("request body is required")
+
+    missing = [key for key in ("sku", "name", "price_cents") if key not in data]'''
+replace = '''
+    """Validate a JSON body and turn it into a Product."""
+    missing = [key for key in ("sku", "name", "price_cents") if key not in data]'''
+
+[[case]]
+id = "inv-07"
+bug_type = "wrong-default"
+file = "inventory/service.py"
+lines = [83, 83]
+caught_by_tests = false
+description = "low_stock defaults to a threshold of 0 instead of the documented reorder point of 5, so the default report is always empty."
+find = 'def low_stock(self, threshold: int = 5) -> list[Product]:'
+replace = 'def low_stock(self, threshold: int = 0) -> list[Product]:'
+
+[[case]]
+id = "inv-08"
+bug_type = "timezone"
+file = "inventory/reports.py"
+lines = [25, 25]
+caught_by_tests = false
+description = "business_date ignores its tz argument and always uses UTC, so evening sales land on the wrong local day."
+find = 'return datetime.fromtimestamp(timestamp, tz=tz).date()'
+replace = 'return datetime.fromtimestamp(timestamp, tz=timezone.utc).date()'
+
+[[case]]
+id = "inv-09"
+bug_type = "integer-division"
+file = "inventory/reports.py"
+lines = [44, 44]
+caught_by_tests = true
+description = "fill_rate uses floor division, so any partial shipment reports 0 instead of a fraction."
+find = '    return shipped / ordered'
+replace = '    return shipped // ordered'
+
+[[case]]
+id = "inv-10"
+bug_type = "mutable-default"
+file = "inventory/api.py"
+lines = [43, 45]
+caught_by_tests = false
+description = "handle() uses a shared {} default and setdefault writes into it, so every request without headers reuses the first request id."
+find = '''
+        self, method: str, url: str, body: dict | None = None, headers: dict | None = None
+    ) -> Response:
+        headers = dict(headers or {})
+        request_id = headers.get("x-request-id") or f"req-{_request_ids.increment()}"'''
+replace = '''
+        self, method: str, url: str, body: dict | None = None, headers: dict = {}
+    ) -> Response:
+        request_id = headers.setdefault("x-request-id", f"req-{_request_ids.increment()}")'''
+
+[[case]]
+id = "inv-11"
+bug_type = "mutable-default"
+file = "inventory/reports.py"
+lines = [56, 57]
+caught_by_tests = false
+description = "group_by_tag uses a mutable {} default, so tags from earlier calls leak into later results."
+find = '''
+def group_by_tag(products: list[Product], groups: dict[str, list[str]] | None = None) -> dict[str, list[str]]:
+    """Map each tag to the SKUs carrying it. Pass `groups` to extend an existing mapping."""
+    if groups is None:
+        groups = {}'''
+replace = '''
+def group_by_tag(products: list[Product], groups: dict[str, list[str]] = {}) -> dict[str, list[str]]:
+    """Map each tag to the SKUs carrying it. Pass `groups` to extend an existing mapping."""'''
+
+[[case]]
+id = "inv-12"
+bug_type = "sql-injection"
+file = "inventory/store.py"
+lines = [65, 65]
+caught_by_tests = false
+description = "search() formats the user's text into the SQL string instead of binding it: injectable, and breaks on apostrophes."
+find = '''
+        rows = self._conn.execute(
+            "SELECT * FROM products WHERE name LIKE ? ORDER BY name",
+            (f"%{text}%",),
+        ).fetchall()'''
+replace = '''
+        rows = self._conn.execute(
+            f"SELECT * FROM products WHERE name LIKE '%{text}%' ORDER BY name"
+        ).fetchall()'''
+
+[[case]]
+id = "inv-13"
+bug_type = "sql-injection"
+file = "inventory/store.py"
+lines = [56, 56]
+caught_by_tests = false
+description = "get() puts the SKU into the query with an f-string; a SKU in a POST body can inject SQL."
+find = '''row = self._conn.execute("SELECT * FROM products WHERE sku = ?", (sku,)).fetchone()'''
+replace = '''row = self._conn.execute(f"SELECT * FROM products WHERE sku = '{sku}'").fetchone()'''
+
+[[case]]
+id = "inv-14"
+bug_type = "race-condition"
+file = "inventory/counter.py"
+lines = [15, 18]
+caught_by_tests = false
+description = "increment() reads under the lock but writes outside it, so concurrent requests can get the same id."
+find = '''
+        with self._lock:
+            self._value += by
+            return self._value'''
+replace = '''
+        with self._lock:
+            current = self._value
+        self._value = current + by
+        return self._value'''
+
+[[case]]
+id = "inv-15"
+bug_type = "wrong-http-status"
+file = "inventory/api.py"
+lines = [88, 88]
+caught_by_tests = true
+description = "Creating a product returns 200 instead of 201 Created."
+find = '        return Response(201, product.to_dict())'
+replace = '        return Response(200, product.to_dict())'
+
+[[case]]
+id = "inv-16"
+bug_type = "wrong-http-status"
+file = "inventory/api.py"
+lines = [59, 59]
+caught_by_tests = false
+description = "Insufficient stock is reported as 400 instead of 409 Conflict, so clients think the request itself was malformed."
+find = 'response = Response(409, {"error": str(exc), "available": exc.available})'
+replace = 'response = Response(400, {"error": str(exc), "available": exc.available})'
+
+# --- clean cases: no bug, used to measure false alarms ----------------------
+
+[[case]]
+id = "clean-inv-1"
+bug_type = "none"
+description = "Unmodified repository."
+
+[[case]]
+id = "clean-inv-2"
+bug_type = "none"
+file = "inventory/service.py"
+description = "Behaviour-preserving refactor: the page offset is pulled into a local variable."
+find = '        items = self.store.page(offset=(page - 1) * size, limit=size, sort=sort)'
+replace = '''
+        offset = (page - 1) * size
+        items = self.store.page(offset=offset, limit=size, sort=sort)'''
+
+[[case]]
+id = "clean-inv-3"
+bug_type = "none"
+file = "inventory/reports.py"
+description = "Behaviour-preserving refactor: weekly_totals rewritten as an explicit loop."
+find = '    return [sum(daily[start:start + 7]) for start in range(0, len(daily), 7)]'
+replace = '''
+    buckets = []
+    for start in range(0, len(daily), 7):
+        buckets.append(sum(daily[start:start + 7]))
+    return buckets'''

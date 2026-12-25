@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bughunt-bench"
+version = "0.1.0"
+description = "A planted-bug benchmark, a tool-calling code-review agent, and the harness that scores it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Vraj Patel" }]
+dependencies = [
+    "anthropic>=1.0",
+    "openai>=1.40",
+    "typer>=0.12",
+    "python-dotenv>=1.0",
+    "pandas>=2.1",
+    "plotly>=5.20",
+    "matplotlib>=3.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+ui = ["streamlit>=1.35"]
+notebook = ["nbformat>=5.9", "nbconvert>=7.0", "ipykernel>=6.0"]
+
+[project.scripts]
+bughunt = "bughunt.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["docker: needs a running Docker daemon and the sandbox images (bughunt sandbox build)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = ["targets", "notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["typer.Option", "typer.Argument"]

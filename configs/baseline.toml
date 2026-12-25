@@ -1,0 +1,17 @@
+# Offline baseline: run the tests, follow failures, fall back to lint rules.
+# No LLM, so it's free and deterministic. See src/bughunt/llm/heuristic.py.
+name = "baseline"
+
+[model]
+provider = "heuristic"
+name = "tests+lint"     # "tests-only" turns the lint fallback off
+
+[agent]
+prompt = "v2"           # the heuristic ignores it; kept so every config looks the same
+tools = ["list_files", "read_file", "search", "run_tests", "report_bug"]
+max_steps = 25
+
+[eval]
+cases = "all"
+sandbox = "auto"
+max_dollars = 0

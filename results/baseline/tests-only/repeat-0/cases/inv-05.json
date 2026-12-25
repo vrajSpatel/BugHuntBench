@@ -1,0 +1,51 @@
+{
+  "case_id": "inv-05",
+  "repo": "inventory",
+  "bug_type": "null-check-removed",
+  "is_clean": false,
+  "caught_by_tests": true,
+  "repeat": 0,
+  "findings": [
+    {
+      "file": "inventory/api.py",
+      "start_line": 86,
+      "end_line": 88,
+      "explanation": "Failing test `test_unknown_product_is_404` exercises this function.",
+      "confidence": 0.55
+    }
+  ],
+  "score": {
+    "case_id": "inv-05",
+    "is_clean": false,
+    "caught": false,
+    "tp": 0,
+    "fp": 1,
+    "duplicates": 0,
+    "too_broad": 0,
+    "labels": [
+      "fp"
+    ],
+    "n_findings": 1
+  },
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "fresh_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "dollars": 0.0,
+  "spent_dollars": 0.0,
+  "seconds": 1.141,
+  "steps": 4,
+  "tool_calls": 17,
+  "stop_reason": "reported",
+  "error": null,
+  "sandbox": "local",
+  "final_text": ""
+}

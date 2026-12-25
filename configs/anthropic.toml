@@ -1,0 +1,18 @@
+# Paid option: Claude Haiku 5.5 (small, cheap). Auth with `ant auth login` or ANTHROPIC_API_KEY.
+# Paid runs are refused until BUGHUNT_BUDGET_USD in .env is high enough.
+name = "claude-haiku"
+
+[model]
+provider = "anthropic"
+name = "claude-haiku-5-5"
+max_tokens = 16000
+effort = "medium"
+
+[agent]
+prompt = "v2"
+tools = ["list_files", "read_file", "search", "run_tests", "report_bug"]
+max_steps = 25
+
+[eval]
+sandbox = "auto"
+max_dollars = 2.0

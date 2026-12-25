@@ -1,0 +1,4 @@
+# Keep LF everywhere: the benchmark's ground-truth line numbers and patches
+# assume it, and Windows checkouts would otherwise get CRLF.
+* text=auto eol=lf
+*.png binary

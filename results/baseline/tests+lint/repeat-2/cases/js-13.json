@@ -1,0 +1,51 @@
+{
+  "case_id": "js-13",
+  "repo": "pricing",
+  "bug_type": "integer-division",
+  "is_clean": false,
+  "caught_by_tests": true,
+  "repeat": 2,
+  "findings": [
+    {
+      "file": "src/money.js",
+      "start_line": 16,
+      "end_line": 18,
+      "explanation": "Failing test `percentOf rounds to whole cents` exercises this function.",
+      "confidence": 0.55
+    }
+  ],
+  "score": {
+    "case_id": "js-13",
+    "is_clean": false,
+    "caught": true,
+    "tp": 1,
+    "fp": 0,
+    "duplicates": 0,
+    "too_broad": 0,
+    "labels": [
+      "tp"
+    ],
+    "n_findings": 1
+  },
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "fresh_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "dollars": 0.0,
+  "spent_dollars": 0.0,
+  "seconds": 0.571,
+  "steps": 4,
+  "tool_calls": 14,
+  "stop_reason": "reported",
+  "error": null,
+  "sandbox": "local",
+  "final_text": ""
+}

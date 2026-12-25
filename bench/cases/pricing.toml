@@ -1,0 +1,193 @@
+# Planted bugs for targets/pricing (JavaScript). Same format as inventory.toml.
+
+repo = "pricing"
+language = "javascript"
+
+[[case]]
+id = "js-01"
+bug_type = "off-by-one"
+file = "src/dates.js"
+lines = [34, 34]
+caught_by_tests = true
+description = "addBusinessDays loops while added <= days, so it always lands one business day too far."
+find = 'while (added < days) {'
+replace = 'while (added <= days) {'
+
+[[case]]
+id = "js-02"
+bug_type = "off-by-one"
+file = "src/dates.js"
+lines = [47, 47]
+caught_by_tests = true
+description = "daysInMonth asks for day 0 of `month - 1`, returning the length of the previous month."
+find = 'return new Date(Date.UTC(year, month, 0)).getUTCDate();'
+replace = 'return new Date(Date.UTC(year, month - 1, 0)).getUTCDate();'
+
+[[case]]
+id = "js-03"
+bug_type = "wrong-comparison"
+file = "src/pricing.js"
+lines = [9, 9]
+caught_by_tests = true
+description = "Tier check uses > instead of >=, so a quantity exactly on a tier boundary gets the previous tier's price."
+find = 'if (quantity >= tier.minQty) price = tier.unitCents;'
+replace = 'if (quantity > tier.minQty) price = tier.unitCents;'
+
+[[case]]
+id = "js-04"
+bug_type = "wrong-comparison"
+file = "src/pricing.js"
+lines = [23, 23]
+caught_by_tests = false
+description = "isCouponValid still accepts a coupon at exactly expiresAt, although coupons stop working at that instant."
+find = 'return now < coupon.expiresAt;'
+replace = 'return now <= coupon.expiresAt;'
+
+[[case]]
+id = "js-05"
+bug_type = "missing-await"
+file = "src/rates.js"
+lines = [28, 28]
+caught_by_tests = true
+description = "convert() doesn't await getRate, so it multiplies by a Promise and returns NaN."
+find = '    const rate = await this.getRate(from, to);'
+replace = '    const rate = this.getRate(from, to);'
+
+[[case]]
+id = "js-06"
+bug_type = "missing-await"
+file = "src/quotes.js"
+lines = [27, 27]
+caught_by_tests = false
+description = "save() doesn't await the store write: it can resolve before the quote is stored, and store errors become unhandled rejections."
+find = '    await this.store.set(`quote:${id}`, { ...quote, id });'
+replace = '    this.store.set(`quote:${id}`, { ...quote, id });'
+
+[[case]]
+id = "js-07"
+bug_type = "swapped-arguments"
+file = "src/pricing.js"
+lines = [30, 30]
+caught_by_tests = true
+description = "applyCoupon passes the percent and the amount to applyDiscount in the wrong order."
+find = '  return applyDiscount(cents, coupon.percent);'
+replace = '  return applyDiscount(coupon.percent, cents);'
+
+[[case]]
+id = "js-08"
+bug_type = "swapped-arguments"
+file = "src/pricing.js"
+lines = [36, 36]
+caught_by_tests = true
+description = "lateFee swaps the arguments to daysBetween, so late payments look early and are never charged."
+find = '  const daysLate = daysBetween(invoice.dueDate, paidOn);'
+replace = '  const daysLate = daysBetween(paidOn, invoice.dueDate);'
+
+[[case]]
+id = "js-09"
+bug_type = "null-check-removed"
+file = "src/pricing.js"
+lines = [26, 27]
+caught_by_tests = true
+description = "applyCoupon lost its null check, so a quote without a coupon throws a TypeError."
+find = '''
+export function applyCoupon(cents, coupon, now = new Date()) {
+  if (!coupon) return cents;
+  if (!isCouponValid(coupon, now)) return cents;'''
+replace = '''
+export function applyCoupon(cents, coupon, now = new Date()) {
+  if (!isCouponValid(coupon, now)) return cents;'''
+
+[[case]]
+id = "js-10"
+bug_type = "wrong-default"
+file = "src/pricing.js"
+lines = [35, 35]
+caught_by_tests = false
+description = "lateFee's default cap is 100% of the invoice instead of the documented 10%."
+find = 'export function lateFee(invoice, paidOn, { dailyRate = 0.05, capPercent = 10 } = {}) {'
+replace = 'export function lateFee(invoice, paidOn, { dailyRate = 0.05, capPercent = 100 } = {}) {'
+
+[[case]]
+id = "js-11"
+bug_type = "timezone"
+file = "src/dates.js"
+lines = [18, 18]
+caught_by_tests = false
+description = "toISODate reads the day with local-time getDate() while year and month are UTC, so dates shift outside UTC."
+find = "  const d = String(date.getUTCDate()).padStart(2, '0');"
+replace = "  const d = String(date.getDate()).padStart(2, '0');"
+
+[[case]]
+id = "js-12"
+bug_type = "timezone"
+file = "src/dates.js"
+lines = [10, 10]
+caught_by_tests = false
+description = "parseISODate builds local midnight instead of UTC midnight, so every UTC helper is a day off west of UTC."
+find = '  const date = new Date(Date.UTC(year, month - 1, day));'
+replace = '  const date = new Date(year, month - 1, day);'
+
+[[case]]
+id = "js-13"
+bug_type = "integer-division"
+file = "src/money.js"
+lines = [17, 17]
+caught_by_tests = true
+description = "percentOf divides by 100 and floors before multiplying, losing the cents (1999 at 15% gives 285, not 300)."
+find = '  return Math.round((cents * percent) / 100);'
+replace = '  return Math.floor(cents / 100) * percent;'
+
+[[case]]
+id = "js-14"
+bug_type = "race-condition"
+file = "src/quotes.js"
+lines = [13, 18]
+caught_by_tests = false
+description = "nextNumber skips the queue, so two concurrent saves can read the same sequence value and share a quote number."
+find = """
+  nextNumber() {
+    const run = this._queue.then(async () => {
+      const last = (await this.store.get('quote-seq')) ?? 0;
+      const next = last + 1;
+      await this.store.set('quote-seq', next);
+      return next;
+    });
+    this._queue = run.catch(() => {});
+    return run;
+  }"""
+replace = """
+  async nextNumber() {
+    const last = (await this.store.get('quote-seq')) ?? 0;
+    const next = last + 1;
+    await this.store.set('quote-seq', next);
+    return next;
+  }"""
+
+# --- clean cases --------------------------------------------------------------
+
+[[case]]
+id = "clean-js-1"
+bug_type = "none"
+description = "Unmodified repository."
+
+[[case]]
+id = "clean-js-2"
+bug_type = "none"
+file = "src/pricing.js"
+description = "Behaviour-preserving refactor: unitPriceFor uses findLast instead of a loop."
+find = '''
+export function unitPriceFor(quantity, tiers) {
+  let price = null;
+  for (const tier of tiers) {
+    if (quantity >= tier.minQty) price = tier.unitCents;
+  }
+  if (price === null) throw new RangeError(`no tier covers quantity ${quantity}`);
+  return price;
+}'''
+replace = '''
+export function unitPriceFor(quantity, tiers) {
+  const tier = tiers.findLast((t) => quantity >= t.minQty);
+  if (!tier) throw new RangeError(`no tier covers quantity ${quantity}`);
+  return tier.unitCents;
+}'''

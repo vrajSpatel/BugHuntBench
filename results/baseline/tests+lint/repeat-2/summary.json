@@ -1,0 +1,92 @@
+{
+  "cases": 35,
+  "bug_cases": 30,
+  "clean_cases": 5,
+  "caught": 15,
+  "recall": 0.5,
+  "precision": 0.46875,
+  "false_findings": 17,
+  "duplicates": 0,
+  "clean_flagged": 3,
+  "false_alarm_rate": 0.6,
+  "findings": 32,
+  "recall_tests_catch": 0.7142857142857143,
+  "recall_tests_miss": 0.3125,
+  "mean_input_tokens": 0.0,
+  "mean_output_tokens": 0.0,
+  "mean_dollars": 0.0,
+  "total_dollars": 0.0,
+  "spent_dollars": 0.0,
+  "mean_seconds": 0.9089142857142858,
+  "mean_steps": 4.0,
+  "errors": 0,
+  "stop_reasons": {
+    "reported": 28,
+    "finished": 7
+  },
+  "by_type": {
+    "off-by-one": {
+      "cases": 4,
+      "caught": 2
+    },
+    "wrong-comparison": {
+      "cases": 3,
+      "caught": 1
+    },
+    "swapped-arguments": {
+      "cases": 3,
+      "caught": 2
+    },
+    "null-check-removed": {
+      "cases": 3,
+      "caught": 1
+    },
+    "wrong-default": {
+      "cases": 2,
+      "caught": 0
+    },
+    "timezone": {
+      "cases": 3,
+      "caught": 0
+    },
+    "integer-division": {
+      "cases": 2,
+      "caught": 2
+    },
+    "mutable-default": {
+      "cases": 2,
+      "caught": 2
+    },
+    "sql-injection": {
+      "cases": 2,
+      "caught": 2
+    },
+    "race-condition": {
+      "cases": 2,
+      "caught": 0
+    },
+    "wrong-http-status": {
+      "cases": 2,
+      "caught": 1
+    },
+    "missing-await": {
+      "cases": 2,
+      "caught": 2
+    }
+  },
+  "sandbox": "local",
+  "run": "baseline/tests+lint",
+  "repeat": 2,
+  "model": "heuristic/tests+lint",
+  "prompt": "v2",
+  "tools": [
+    "list_files",
+    "read_file",
+    "search",
+    "run_tests",
+    "report_bug"
+  ],
+  "max_steps": 25,
+  "date": "2026-12-24",
+  "command": "bughunt ablate configs/suites/baseline.toml --yes --fresh"
+}

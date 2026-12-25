@@ -1,0 +1,30 @@
+# The full ablation grid on free local models (Ollama). Every variant runs the
+# same 35 cases; "main" runs 3 times to measure run-to-run variance.
+#   ollama pull qwen3:8b && ollama pull qwen3:14b
+#   bughunt ablate configs/suites/llm-free.toml
+name = "llm"
+base = "../main.toml"
+
+[[variant]]
+name = "main"                  # qwen3:8b, prompt v2, all tools, 25 steps
+set = { "eval.repeats" = 3 }
+
+[[variant]]
+name = "no-tests"
+set = { "agent.tools" = ["list_files", "read_file", "search", "report_bug"] }
+
+[[variant]]
+name = "prompt-v1"
+set = { "agent.prompt" = "v1" }
+
+[[variant]]
+name = "prompt-v3"
+set = { "agent.prompt" = "v3" }
+
+[[variant]]
+name = "steps-10"
+set = { "agent.max_steps" = 10 }
+
+[[variant]]
+name = "larger-model"
+set = { "model.name" = "qwen3:14b" }

@@ -1,0 +1,20 @@
+# Same as main.toml but on Google's free Gemini tier (needs GEMINI_API_KEY in .env,
+# free from https://aistudio.google.com). Model names change often: check
+# https://ai.google.dev/gemini-api/docs/models and edit `name` if this one is gone.
+name = "gemini-flash"
+
+[model]
+provider = "gemini"
+name = "gemini-flash-latest"
+max_tokens = 4096
+temperature = 0.2
+requests_per_minute = 8   # stay under the free-tier rate limit
+
+[agent]
+prompt = "v2"
+tools = ["list_files", "read_file", "search", "run_tests", "report_bug"]
+max_steps = 25
+
+[eval]
+sandbox = "auto"
+max_dollars = 0

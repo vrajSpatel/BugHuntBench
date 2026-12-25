@@ -1,0 +1,59 @@
+{
+  "case_id": "inv-10",
+  "repo": "inventory",
+  "bug_type": "mutable-default",
+  "is_clean": false,
+  "caught_by_tests": false,
+  "repeat": 0,
+  "findings": [
+    {
+      "file": "inventory/store.py",
+      "start_line": 75,
+      "end_line": 75,
+      "explanation": "[sql-string-formatting] SQL statement built with string formatting (bandit B608); input can end up inside the query.",
+      "confidence": 0.45
+    },
+    {
+      "file": "inventory/api.py",
+      "start_line": 43,
+      "end_line": 43,
+      "explanation": "[mutable-default-argument] Mutable default argument (bugbear B006); the same object is shared between calls.",
+      "confidence": 0.4
+    }
+  ],
+  "score": {
+    "case_id": "inv-10",
+    "is_clean": false,
+    "caught": true,
+    "tp": 1,
+    "fp": 1,
+    "duplicates": 0,
+    "too_broad": 0,
+    "labels": [
+      "fp",
+      "tp"
+    ],
+    "n_findings": 2
+  },
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "fresh_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "dollars": 0.0,
+  "spent_dollars": 0.0,
+  "seconds": 1.185,
+  "steps": 4,
+  "tool_calls": 18,
+  "stop_reason": "reported",
+  "error": null,
+  "sandbox": "local",
+  "final_text": ""
+}

@@ -1,0 +1,32 @@
+# USD per million tokens, keyed "provider/model". Taken from the providers'
+# pricing pages in December 2026; check them again before a paid run.
+# Local providers (ollama, heuristic) are always $0 and need no entry.
+# A model without an entry here can't be run unless you pass --allow-unpriced.
+
+["anthropic/claude-haiku-5-5"]
+input = 0.10          # prompts up to 100K tokens
+output = 0.50
+cache_read = 0.005    # assumed 5% of input, as for the other 5.5 models
+cache_write = 0.125   # assumed 1.25x input (5-minute cache)
+
+["anthropic/claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write = 2.50
+
+["anthropic/claude-opus-5-5"]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write = 5.00
+
+# Free tiers: $0 while you stay inside the free quota. Replace with real
+# prices if you move to a paid plan.
+["gemini/gemini-flash-latest"]
+input = 0.0
+output = 0.0
+
+["groq/llama-3.3-70b-versatile"]
+input = 0.0
+output = 0.0

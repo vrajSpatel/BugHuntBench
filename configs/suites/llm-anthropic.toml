@@ -1,0 +1,28 @@
+# Same grid on Claude (paid). Check the estimate first:
+#   bughunt estimate configs/suites/llm-anthropic.toml
+name = "claude"
+base = "../anthropic.toml"
+
+[[variant]]
+name = "main"                  # claude-haiku-5-5, prompt v2, all tools, 25 steps
+set = { "eval.repeats" = 3 }
+
+[[variant]]
+name = "no-tests"
+set = { "agent.tools" = ["list_files", "read_file", "search", "report_bug"] }
+
+[[variant]]
+name = "prompt-v1"
+set = { "agent.prompt" = "v1" }
+
+[[variant]]
+name = "prompt-v3"
+set = { "agent.prompt" = "v3" }
+
+[[variant]]
+name = "steps-10"
+set = { "agent.max_steps" = 10 }
+
+[[variant]]
+name = "larger-model"
+set = { "model.name" = "claude-sonnet-5-5", "eval.max_dollars" = 10.0 }

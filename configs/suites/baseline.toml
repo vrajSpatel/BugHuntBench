@@ -1,0 +1,16 @@
+# Ablations on the offline baseline. Free, runs in a couple of minutes:
+#   bughunt ablate configs/suites/baseline.toml
+name = "baseline"
+base = "../baseline.toml"
+
+[[variant]]
+name = "tests+lint"
+set = { "eval.repeats" = 3 }   # also a determinism check on the harness: all 3 must match
+
+[[variant]]
+name = "tests-only"
+set = { "model.name" = "tests-only" }
+
+[[variant]]
+name = "lint-only"             # i.e. the "without run_tests" ablation
+set = { "agent.tools" = ["list_files", "read_file", "search", "report_bug"] }

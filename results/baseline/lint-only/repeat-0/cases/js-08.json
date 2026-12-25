@@ -1,0 +1,41 @@
+{
+  "case_id": "js-08",
+  "repo": "pricing",
+  "bug_type": "swapped-arguments",
+  "is_clean": false,
+  "caught_by_tests": true,
+  "repeat": 0,
+  "findings": [],
+  "score": {
+    "case_id": "js-08",
+    "is_clean": false,
+    "caught": false,
+    "tp": 0,
+    "fp": 0,
+    "duplicates": 0,
+    "too_broad": 0,
+    "labels": [],
+    "n_findings": 0
+  },
+  "usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "fresh_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_write_tokens": 0
+  },
+  "dollars": 0.0,
+  "spent_dollars": 0.0,
+  "seconds": 0.041,
+  "steps": 3,
+  "tool_calls": 12,
+  "stop_reason": "finished",
+  "error": null,
+  "sandbox": null,
+  "final_text": "No bugs found."
+}

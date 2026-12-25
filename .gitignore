@@ -1,0 +1,26 @@
+# python
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# node
+node_modules/
+
+# secrets
+.env
+
+# local caches: LLM responses, single-case traces, spend ledger
+.cache/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

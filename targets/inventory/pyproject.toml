@@ -1,0 +1,9 @@
+[project]
+name = "inventory"
+version = "0.3.1"
+description = "Small stock-keeping service. Review target for BugHunt Bench."
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

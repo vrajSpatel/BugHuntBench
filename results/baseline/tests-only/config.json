@@ -1,0 +1,36 @@
+{
+  "name": "baseline/tests-only",
+  "model": {
+    "provider": "heuristic",
+    "name": "tests-only",
+    "max_tokens": 4096,
+    "temperature": 0.0,
+    "effort": null,
+    "base_url": null,
+    "api_key_env": null,
+    "requests_per_minute": null
+  },
+  "agent": {
+    "prompt": "v2",
+    "tools": [
+      "list_files",
+      "read_file",
+      "search",
+      "run_tests",
+      "report_bug"
+    ],
+    "max_steps": 25,
+    "stop_on_report": true,
+    "max_total_tokens": 400000,
+    "max_seconds": 900.0
+  },
+  "eval": {
+    "cases": "all",
+    "repeats": 1,
+    "sandbox": "auto",
+    "test_timeout": 60.0,
+    "max_dollars": 0,
+    "line_tolerance": 1,
+    "max_span": 15
+  }
+}
